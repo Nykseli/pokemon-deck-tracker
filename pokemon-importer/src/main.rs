@@ -62,7 +62,7 @@ async fn main() {
         card_obj.rarity = card.rarity;
         card_obj.released = card.released.date;
         if let Some(picture) = card.picture {
-            card_obj.number = Some(picture.front.image);
+            card_obj.picture = Some(picture.front.image);
         }
         println!("saving: {:?}", card_obj);
         // TODO: save these as a bulk operation instead of individually
