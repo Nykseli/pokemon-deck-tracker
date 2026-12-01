@@ -61,6 +61,9 @@ async fn main() {
         }
         card_obj.rarity = card.rarity;
         card_obj.released = card.released.date;
+        if card_obj.released.chars().count() == 4 {
+            card_obj.released = [&card_obj.released, "-01"].concat();
+        }
         if let Some(picture) = card.picture {
             card_obj.picture = Some(picture.front.image);
         }
