@@ -43,7 +43,7 @@ fn create_deck(_: &TableState) -> Result<MigrationStep> {
 }
 
 fn create_official_cards(_: &TableState) -> Result<MigrationStep> {
-    let m = create_table("offical_cards")
+    let m = create_table("official_cards")
         .id(|c| c("id", Type::Int))
         .column(|c| c("set", Type::String))
         .column(|c| c("name", Type::String))
