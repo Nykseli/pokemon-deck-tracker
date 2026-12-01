@@ -1,7 +1,7 @@
 use welds::errors::Result;
 
-use welds::migrations::types::Type;
-use welds::migrations::{Manual, create_table};
+use welds::migrations::create_table;
+use welds::migrations::types::{OnDelete, Type};
 use welds::{
     TransactStart,
     connections::any::AnyClient,
@@ -18,15 +18,18 @@ where
 }
 
 fn create_cards(_: &TableState) -> Result<MigrationStep> {
-    let m = Manual::up(
-        "CREATE TABLE cards(
-        id INTEGER PRIMARY KEY,
-        code,
-        quantity INTEGER,
-        deck_id INTEGER,
-        FOREIGN KEY(deck_id) REFERENCES decks(id)
-        )",
-    );
+    let m = create_table("cards")
+        .id(|c| c("id", Type::Int))
+        .column(|c| c("code", Type::String))
+        .column(|c| c("quantity", Type::IntSmall))
+        .column(|c| c("deck_id", Type::Int).create_foreign_key("decks", "id", OnDelete::Restrict))
+        .column(|c| {
+            c("official_card_id", Type::Int).create_foreign_key(
+                "offical_cards",
+                "id",
+                OnDelete::Restrict,
+            )
+        });
 
     Ok(MigrationStep::new("create_cards_table", m))
 }
@@ -41,9 +44,13 @@ fn create_deck(_: &TableState) -> Result<MigrationStep> {
 
 fn create_official_cards(_: &TableState) -> Result<MigrationStep> {
     let m = create_table("offical_cards")
-        .id(|c| c("id", Type::String))
-        .column(|c| c("name_en", Type::String))
-        .column(|c| c("name_jp", Type::String));
+        .id(|c| c("id", Type::Int))
+        .column(|c| c("set", Type::String))
+        .column(|c| c("name", Type::String))
+        .column(|c| c("number", Type::String).is_null())
+        .column(|c| c("rarity", Type::String).is_null())
+        .column(|c| c("released", Type::Date))
+        .column(|c| c("picture", Type::String).is_null());
 
     Ok(MigrationStep::new("create_official_cards", m))
 }
