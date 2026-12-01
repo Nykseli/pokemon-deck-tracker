@@ -1,11 +1,8 @@
-[package]
-name = "pokemon"
-version = "0.1.0"
-edition = "2024"
+[workspace]
+resolver = "3"
+members = ["pokemon-importer", "pokemon-website"]
 
-[dependencies]
-askama = "0.16.1"
-axum = { version = "0.8.9", features = ["macros"] }
+[workspace.dependencies]
 sqlx = { version = "0.9.1", features = ["runtime-tokio"] }
-tokio = { version = "1.54.1", features = ["rt-multi-thread"] }
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread"] }
 welds = { version = "0.5.4", features = ["migrations", "sqlite"] }

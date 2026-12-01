@@ -1,0 +1,11 @@
+[package]
+name = "pokemon-website"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+askama = "0.16.1"
+axum = { version = "0.8.9", features = ["macros"] }
+sqlx.workspace = true
+tokio.workspace = true
+welds.workspace = true
