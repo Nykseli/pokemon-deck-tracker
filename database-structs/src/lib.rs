@@ -11,4 +11,5 @@ pub struct OfficialCard {
     pub rarity: Option<String>,
     pub released: String,
     pub picture: Option<String>,
+    pub card_type: String,
 }

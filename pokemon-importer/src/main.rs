@@ -30,6 +30,7 @@ struct PokemonCard {
     rarity: Option<String>,
     released: PokemonRelease,
     picture: Option<PokemonPictureOuter>,
+    cardType: Option<String>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -66,6 +67,9 @@ async fn main() {
         }
         if let Some(picture) = card.picture {
             card_obj.picture = Some(picture.front.image);
+        }
+        if let Some(card_type) = card.cardType {
+            card_obj.card_type = card_type;
         }
         println!("saving: {:?}", card_obj);
         // TODO: save these as a bulk operation instead of individually

@@ -50,7 +50,8 @@ fn create_official_cards(_: &TableState) -> Result<MigrationStep> {
         .column(|c| c("number", Type::String).is_null())
         .column(|c| c("rarity", Type::String).is_null())
         .column(|c| c("released", Type::Date))
-        .column(|c| c("picture", Type::String).is_null());
+        .column(|c| c("picture", Type::String).is_null())
+        .column(|c| c("card_type", Type::String));
 
     Ok(MigrationStep::new("create_official_cards", m))
 }
