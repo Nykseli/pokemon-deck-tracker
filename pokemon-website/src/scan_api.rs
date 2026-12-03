@@ -1,8 +1,40 @@
+use std::sync::Arc;
+
 use axum::{
     body::Bytes,
-    http::{HeaderMap, StatusCode, header},
-    response::Response,
+    extract::{Json, State},
+    http::{HeaderMap, Response, StatusCode, header},
 };
+use database_structs::OfficialCard;
+use serde::Deserialize;
+use welds::Syntax;
+
+use crate::AppState;
+
+#[derive(Debug, Deserialize)]
+pub struct SaveCard {
+    name: String,
+    number: String,
+    set: String,
+}
+
+pub async fn save_card(
+    State(state): State<Arc<AppState>>,
+    Json(payload): Json<SaveCard>,
+) -> Result<Response<String>, StatusCode> {
+    println!("saving card: {payload:#?}");
+    let card_query = OfficialCard::where_col(|c| c.name.equal(&payload.name))
+        .where_col(|c| c.number.equal(&payload.number))
+        .where_col(|c| c.set.equal(&payload.set));
+
+    let sql = card_query.to_sql(Syntax::Sqlite);
+    let cards = card_query.run(&state.database).await.unwrap();
+    println!();
+    println!("Foun Cards SQL: {}", sql);
+    println!("Foun Cards:\n{:#?}", cards);
+
+    Ok(Response::new("ok".into()))
+}
 
 pub async fn card_info(headers: HeaderMap) -> Result<Response<String>, StatusCode> {
     let client = reqwest::Client::new();

@@ -12,7 +12,7 @@ use welds::connections::any::AnyClient;
 
 use crate::{
     migrations::run_migrations,
-    scan_api::{card_info, card_scan},
+    scan_api::{card_info, card_scan, save_card},
     templates::{index, scanner},
 };
 
@@ -36,6 +36,7 @@ async fn main() {
         .route("/", get(index))
         .route("/scanner", get(scanner))
         .route("/api/scan", post(card_scan))
+        .route("/api/save", post(save_card))
         .route("/api/info", get(card_info))
         .with_state(state);
 
