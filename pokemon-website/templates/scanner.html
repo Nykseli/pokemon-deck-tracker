@@ -202,7 +202,8 @@
 
     async function cardData(c) {
         if (!c || !c.set) return null;
-        const set = await setFile(c.set);
+        // const set = await setFile(c.set);
+        const set = null;
         if (!set) return null;
         const card = (set.cards || []).find((x) => x.id === c.card);
         const data = card ? { set, card } : null;
@@ -532,6 +533,7 @@
     // another copy or another possibility (card -> { key, pic, label })
     let current = null;
     const choice = new Map();
+    const saved_cards = new Map();
 
     // the card you point at: the rest of the photo goes dark around it
     function highlight(i, scroll) {
@@ -668,7 +670,7 @@
         return ' <span class="badge">Check</span>';
     }
 
-    async function addCurrentToCollection(name, number, set) {
+    async function addCurrentToCollection(idx, name, number, set) {
         console.log("adding name and number", name, number, set);
         const res = await fetch("/api/save", {
             method: "POST",
@@ -680,6 +682,9 @@
             throw new Error(err.error || res.statusText);
         }
         console.log("saved card", res);
+        const i = Number(idx);
+        saved_cards.set(Number(i), true);
+        redraw(i);
     }
 
     function addslashes(str) {
@@ -687,11 +692,11 @@
     }
 
     function selectedAlternative(candidates, sel) {
-      if (!sel) {
-        return candidates[0];
-      }
+        if (!sel) {
+            return candidates[0];
+        }
 
-      return candidates[Number(sel.offset) + 1];
+        return candidates[Number(sel.offset) + 1];
     }
 
     // one card's block: from the scanner's own fields at once, with what the
@@ -757,7 +762,6 @@
             ? `<div class="desc">${esc(card.description.text.split("\n")[0])}</div>`
             : "";
         const number = card?.number?.printed || best.number || "";
-        console.log("block number", number);
         // the print check found the card's details but couldn't line them up
         // with this print's picture anywhere
         // the language model is sure the card is in another language than the pick's: ask, with that language's print
@@ -776,6 +780,9 @@
         const doubt = c.likely_wrong
             ? '<div class="note warn">The print check couldn’t line this card up with its picture, so this may not be the right card.</div>'
             : "";
+        const saved_btn = !saved_cards.get(i)
+            ? `<button onclick="addCurrentToCollection('${i}', '${addslashes(best.name)}', '${best.number}', '${addslashes(best.set)}');">Add to collection</button>`
+            : `<p>Saved</p>`;
         return `<article class="panel card" data-i="${i}">
     <div class="num">${i + 1}</div>
     <button class="art" data-open="${i}" aria-label="Open the picture beside your photo"><img loading="lazy" src="${esc(picture(pic, 240))}" data-big="${esc(pic)}" alt="${esc(best.name)}"></button>
@@ -792,7 +799,7 @@
       ${alts ? `<details${sel?.key.startsWith("alt:") ? " open" : ""}><summary>Other possibilities</summary><div class="alts">${alts}</div></details>` : ""}
       <details><summary>Dataset</summary><a class="json" href="${DATASET}/sets/${esc(best.set)}.json" target="_blank" rel="noopener">${esc(best.set)}.json</a>, card <code class="json">${esc(best.card)}</code></details>
       <div>
-        <button onclick="addCurrentToCollection('${addslashes(best.name)}', '${best.number}', '${addslashes(best.set)}');">Add to collection</button>
+      ${saved_btn}
       </div>
     </div>
   </article>`;
@@ -853,8 +860,6 @@
         if (open) return lightbox(Number(open.dataset.open));
         const b = e.target.closest("[data-key]");
         const card = b?.closest(".card");
-        // QUACK
-        console.log("clicking card", card);
         if (!b || !card) return;
         const i = Number(card.dataset.i);
         // picking what's already shown (or "Back to the match") goes back to the scan's own pick
