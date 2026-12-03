@@ -30,3 +30,13 @@ pub(crate) async fn index() -> impl IntoResponse {
     let template = IndexTemplate {};
     HtmlTemplate(template)
 }
+
+
+#[derive(Debug, Template)]
+#[template(path = "scanner.html")]
+pub(crate) struct ScannerTemplate {}
+
+pub(crate) async fn scanner() -> impl IntoResponse {
+    let template = ScannerTemplate {};
+    HtmlTemplate(template)
+}
