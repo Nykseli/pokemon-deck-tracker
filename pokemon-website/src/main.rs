@@ -1,3 +1,4 @@
+mod api;
 mod migrations;
 mod scan_api;
 mod templates;
@@ -11,6 +12,7 @@ use axum::{
 use welds::connections::any::AnyClient;
 
 use crate::{
+    api::search::{card_search, save_searched_card},
     migrations::run_migrations,
     scan_api::{card_info, card_scan, save_card},
     templates::{index, scanner},
@@ -35,6 +37,8 @@ async fn main() {
     let app = Router::new()
         .route("/", get(index))
         .route("/scanner", get(scanner))
+        .route("/api/search", get(card_search))
+        .route("/api/save2", post(save_searched_card))
         .route("/api/scan", post(card_scan))
         .route("/api/save", post(save_card))
         .route("/api/info", get(card_info))

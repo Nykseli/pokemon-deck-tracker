@@ -31,7 +31,6 @@ pub(crate) async fn index() -> impl IntoResponse {
     HtmlTemplate(template)
 }
 
-
 #[derive(Debug, Template)]
 #[template(path = "scanner.html")]
 pub(crate) struct ScannerTemplate {}
